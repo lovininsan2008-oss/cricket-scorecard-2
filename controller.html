@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cricket Controller</title>
+
+<style>
+body{
+ font-family:Segoe UI,Arial;
+ background:#111;
+ color:#fff;
+ padding:20px;
+}
+input,button{
+ padding:6px;
+ margin:4px;
+ font-size:14px;
+}
+button{cursor:pointer}
+</style>
+</head>
+
+<body>
+
+<h2>Cricket Controller</h2>
+
+<h3>Teams</h3>
+<input id="t1" placeholder="Team 1">
+<input type="color" id="t1c"><br>
+<input id="t2" placeholder="Team 2">
+<input type="color" id="t2c"><br>
+
+<h3>Batsmen</h3>
+<input id="b1" placeholder="Batsman 1">
+<input id="b2" placeholder="Batsman 2">
+<button onclick="strike()">Change Strike</button>
+
+<h3>Bowler</h3>
+<input id="bw" placeholder="Bowler">
+
+<h3>Runs</h3>
+<button onclick="run(1)">1</button>
+<button onclick="run(2)">2</button>
+<button onclick="run(3)">3</button>
+<button onclick="run(4)">4</button>
+<button onclick="run(6)">6</button>
+
+<h3>Extras</h3>
+<button onclick="extra()">Wide</button>
+
+<h3>Wicket</h3>
+<button onclick="wicket()">Wicket</button>
+
+<h3>Milestones</h3>
+<button onclick="milestone(50)">50</button>
+<button onclick="milestone(100)">100</button>
+
+<h3>Target</h3>
+<input id="tg" placeholder="Target">
+<button onclick="setTarget()">Set Target</button>
+
+<script>
+let m={
+ team1:"",team2:"",
+ team1Color:"#3498db",team2Color:"#e74c3c",
+ runs:0,wkts:0,balls:0,target:"",
+ bat1:"",bat2:"",bat1r:0,bat1b:0,bat2r:0,bat2b:0,
+ striker:1,
+ bowler:"",bowlO:0,bowlB:0,bowlR:0,bowlW:0,
+ lastEvent:null
+};
+
+function save(){
+ localStorage.setItem("match",JSON.stringify(m));
+}
+
+function run(r){
+ m.runs+=r;
+ m.balls++;
+ m.bowlR+=r;
+ m.bowlB++;
+
+ if(m.striker===1){m.bat1r+=r;m.bat1b++}
+ else{m.bat2r+=r;m.bat2b++}
+
+ if(r===4)m.lastEvent="four";
+ if(r===6)m.lastEvent="six";
+
+ save(); resetEvent();
+}
+
+function extra(){
+ m.runs++;
+ m.bowlR++;
+ m.lastEvent="wide";
+ save(); resetEvent();
+}
+
+function wicket(){
+ m.wkts++;
+ m.bowlW++;
+ m.balls++;
+ m.bowlB++;
+ m.lastEvent="wicket";
+ save(); resetEvent();
+}
+
+function strike(){
+ m.striker = m.striker===1?2:1;
+ save();
+}
+
+function milestone(n){
+ m.lastEvent = n===50?"fifty":"hundred";
+ save(); resetEvent();
+}
+
+function setTarget(){
+ m.target=document.getElementById("tg").value;
+ save();
+}
+
+function resetEvent(){
+ setTimeout(()=>{m.lastEvent=null;save()},1500);
+}
+
+setInterval(()=>{
+ m.team1=t1.value||m.team1;
+ m.team2=t2.value||m.team2;
+ m.team1Color=t1c.value||m.team1Color;
+ m.team2Color=t2c.value||m.team2Color;
+ m.bat1=b1.value||m.bat1;
+ m.bat2=b2.value||m.bat2;
+ m.bowler=bw.value||m.bowler;
+ save();
+},500);
+</script>
+
+</body>
+</html>

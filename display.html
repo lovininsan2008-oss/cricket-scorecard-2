@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cricket Display</title>
+
+<style>
+:root{
+  --team1:#3498db;
+  --team2:#e74c3c;
+  --bar:#0b0b0b;
+}
+
+*{box-sizing:border-box;font-family:Segoe UI,Arial}
+body{margin:0;background:#111;height:100vh;overflow:hidden}
+
+.live{
+  height:85vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#555;
+  font-size:26px;
+}
+
+.bar{
+  height:15vh;
+  background:var(--bar);
+  display:flex;
+  align-items:center;
+  gap:18px;
+  padding:0 18px;
+  color:#fff;
+  position:relative;
+}
+
+.block{min-width:90px}
+.team1{color:var(--team1);font-weight:700;font-size:22px}
+.team2{color:var(--team2);font-weight:700;font-size:22px;margin-left:auto}
+
+.score{font-size:26px;font-weight:700}
+.small{font-size:14px;opacity:.9}
+
+.divider{width:2px;height:60%;background:#444}
+
+.view{display:none;gap:18px}
+.view.active{display:flex}
+
+/* EVENT OVERLAY */
+.event{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:64px;
+  font-weight:900;
+  color:#fff;
+  text-shadow:
+   -2px -2px 0 #000,
+    2px -2px 0 #000,
+   -2px  2px 0 #000,
+    2px  2px 0 #000;
+  opacity:0;
+  pointer-events:none;
+}
+
+.event.show{animation:eventAnim 1.4s ease forwards}
+@keyframes eventAnim{
+  0%{opacity:0;transform:scale(.8)}
+  20%{opacity:1;transform:scale(1)}
+  80%{opacity:1}
+  100%{opacity:0;transform:scale(1.1)}
+}
+
+.event.four{background:#1e90ff}
+.event.six{background:#2ecc71}
+.event.wide{background:#f1c40f}
+.event.wicket{background:#e74c3c}
+.event.fifty{background:#9b59b6}
+.event.hundred{background:#e67e22}
+</style>
+</head>
+
+<body>
+
+<div class="live">LIVE MATCH FEED</div>
+
+<div class="bar">
+  <div class="event" id="eventBox"></div>
+
+  <div class="block team1" id="t1"></div>
+
+  <div class="block">
+    <div class="score" id="score"></div>
+    <div class="small" id="overs"></div>
+    <div class="small" id="targetBox" style="display:none">
+      TARGET │ <b id="target"></b>
+    </div>
+  </div>
+
+  <div id="info"></div>
+
+  <div class="block team2" id="t2"></div>
+</div>
+
+<script>
+let lastEvent=null;
+
+function showEvent(type,text){
+ const box=document.getElementById("eventBox");
+ box.className=`event ${type} show`;
+ box.textContent=text;
+ setTimeout(()=>box.className="event",1400);
+}
+
+function render(s){
+ if(!s)return;
+
+ document.documentElement.style.setProperty("--team1",s.team1Color);
+ document.documentElement.style.setProperty("--team2",s.team2Color);
+
+ t1.textContent=s.team1;
+ t2.textContent=s.team2;
+
+ score.textContent=`${s.runs}/${s.wkts}`;
+ overs.textContent=`${Math.floor(s.balls/6)}.${s.balls%6}`;
+
+ targetBox.style.display=s.target?"block":"none";
+ target.textContent=s.target||"";
+
+ if(s.lastEvent && s.lastEvent!==lastEvent){
+   lastEvent=s.lastEvent;
+   const map={
+     four:["four","FOUR"],
+     six:["six","SIX"],
+     wide:["wide","WIDE"],
+     wicket:["wicket","WICKET"],
+     fifty:["fifty","FIFTY"],
+     hundred:["hundred","HUNDRED"]
+   };
+   if(map[s.lastEvent]){
+     showEvent(map[s.lastEvent][0],map[s.lastEvent][1]);
+   }
+ }
+
+ info.innerHTML=`
+ <div class="view active">
+   <div class="block">
+     <b>${s.bat1}${s.striker===1?" 🏏":""}</b>
+     <div class="small">${s.bat1r} (${s.bat1b})</div>
+   </div>
+
+   <div class="block">
+     <b>${s.bat2}${s.striker===2?" 🏏":""}</b>
+     <div class="small">${s.bat2r} (${s.bat2b})</div>
+   </div>
+
+   <div class="divider"></div>
+
+   <div class="block">
+     <b>${s.bowler}</b>
+     <div class="small">${s.bowlO}.${s.bowlB}-${s.bowlR}-${s.bowlW}</div>
+   </div>
+ </div>`;
+}
+
+setInterval(()=>{
+ render(JSON.parse(localStorage.getItem("match")));
+},300);
+</script>
+
+</body>
+</html>
